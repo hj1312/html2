@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>任务清单</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #1f2430;
+    --muted: #8b93a7;
+    --line: #e6eaf3;
+    --primary: #4f6ef7;
+    --primary-dark: #3d5ae0;
+    --danger: #ef4b5c;
+    --shadow: 0 12px 32px rgba(31, 36, 48, .08);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 48px 20px;
+    background: radial-gradient(1200px 500px at 50% -10%, #e4e9ff 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 620px;
+    background: var(--card);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 32px;
+  }
+
+  header { margin-bottom: 24px; }
+
+  h1 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    letter-spacing: .5px;
+  }
+
+  .subtitle {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .composer {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    padding: 12px 14px;
+    font-size: 14px;
+    color: var(--text);
+    background: #f7f9fd;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    outline: none;
+    transition: border-color .18s, background .18s;
+    font-family: inherit;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--primary);
+    background: #fff;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 14px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background .18s, color .18s, transform .1s;
+  }
+
+  button:active { transform: scale(.97); }
+
+  .btn-add {
+    padding: 12px 22px;
+    color: #fff;
+    background: var(--primary);
+    font-weight: 600;
+  }
+
+  .btn-add:hover { background: var(--primary-dark); }
+
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .btn-clear {
+    background: transparent;
+    color: var(--muted);
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+
+  .btn-clear:hover { color: var(--danger); }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 4px;
+    border-bottom: 1px solid var(--line);
+    animation: fadeIn .22s ease;
+  }
+
+  li:last-child { border-bottom: none; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .text {
+    flex: 1;
+    font-size: 15px;
+    line-height: 1.5;
+    word-break: break-word;
+    cursor: text;
+  }
+
+  .actions {
+    display: flex;
+    gap: 6px;
+    opacity: 0;
+    transition: opacity .18s;
+  }
+
+  li:hover .actions,
+  li.editing .actions { opacity: 1; }
+
+  .btn-edit,
+  .btn-delete,
+  .btn-save,
+  .btn-cancel {
+    padding: 6px 12px;
+    font-size: 13px;
+    background: #f1f4fb;
+    color: var(--muted);
+  }
+
+  .btn-edit:hover   { background: #e6ebfb; color: var(--primary); }
+  .btn-delete:hover { background: #fdecee; color: var(--danger); }
+  .btn-save         { background: var(--primary); color: #fff; }
+  .btn-save:hover   { background: var(--primary-dark); }
+  .btn-cancel:hover { background: #e9edf6; color: var(--text); }
+
+  li.editing { gap: 8px; }
+
+  li.editing input[type="text"] { padding: 8px 12px; }
+
+  .empty {
+    padding: 44px 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .empty span {
+    display: block;
+    font-size: 30px;
+    margin-bottom: 10px;
+    opacity: .5;
+  }
+</style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>任务清单</h1>
+      <p class="subtitle">支持新增、修改、删除，数据保存在本地浏览器</p>
+    </header>
+
+    <form class="composer" id="composer">
+      <input type="text" id="newTask" placeholder="输入任务内容后回车或点击添加…" autocomplete="off" maxlength="200">
+      <button type="submit" class="btn-add">添加</button>
+    </form>
+
+    <div class="toolbar">
+      <span id="counter">共 0 项任务</span>
+      <button type="button" class="btn-clear" id="clearAll">清空全部</button>
+    </div>
+
+    <ul id="list"></ul>
+  </main>
+
+<script>
+(function () {
+  const STORAGE_KEY = 'todo.tasks.v1';
+
+  const composer = document.getElementById('composer');
+  const input    = document.getElementById('newTask');
+  const list     = document.getElementById('list');
+  const counter  = document.getElementById('counter');
+  const clearAll = document.getElementById('clearAll');
+
+  let tasks = load();
+  let editingId = null;
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const data = raw ? JSON.parse(raw) : [];
+      return Array.isArray(data) ? data : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  }
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  // 新增
+  function addTask(content) {
+    const text = content.trim();
+    if (!text) return;
+    tasks.unshift({ id: uid(), text: text });
+    save();
+    render();
+  }
+
+  // 修改
+  function updateTask(id, content) {
+    const text = content.trim();
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+    if (!text) { removeTask(id); return; }
+    task.text = text;
+    save();
+    render();
+  }
+
+  // 删除
+  function removeTask(id) {
+    tasks = tasks.filter(t => t.id !== id);
+    if (editingId === id) editingId = null;
+    save();
+    render();
+  }
+
+  function render() {
+    list.innerHTML = '';
+
+    if (tasks.length === 0) {
+      const empty = document.createElement('li');
+      empty.className = 'empty';
+      empty.innerHTML = '<span>✦</span>还没有任务，先添加一条吧';
+      list.appendChild(empty);
+    } else {
+      tasks.forEach(function (task) {
+        list.appendChild(task.id === editingId ? renderEditRow(task) : renderRow(task));
+      });
+    }
+
+    counter.textContent = '共 ' + tasks.length + ' 项任务';
+    clearAll.style.visibility = tasks.length ? 'visible' : 'hidden';
+  }
+
+  function renderRow(task) {
+    const li = document.createElement('li');
+
+    const span = document.createElement('span');
+    span.className = 'text';
+    span.textContent = task.text;
+    span.title = '双击编辑';
+    span.addEventListener('dblclick', function () {
+      editingId = task.id;
+      render();
+    });
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'btn-edit';
+    editBtn.textContent = '修改';
+    editBtn.addEventListener('click', function () {
+      editingId = task.id;
+      render();
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'btn-delete';
+    delBtn.textContent = '删除';
+    delBtn.addEventListener('click', function () {
+      removeTask(task.id);
+    });
+
+    actions.appendChild(editBtn);
+    actions.appendChild(delBtn);
+    li.appendChild(span);
+    li.appendChild(actions);
+    return li;
+  }
+
+  function renderEditRow(task) {
+    const li = document.createElement('li');
+    li.className = 'editing';
+
+    const field = document.createElement('input');
+    field.type = 'text';
+    field.value = task.text;
+    field.maxLength = 200;
+
+    const saveBtn = document.createElement('button');
+    saveBtn.type = 'button';
+    saveBtn.className = 'btn-save';
+    saveBtn.textContent = '保存';
+    saveBtn.addEventListener('click', function () {
+      updateTask(task.id, field.value);
+    });
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'btn-cancel';
+    cancelBtn.textContent = '取消';
+    cancelBtn.addEventListener('click', function () {
+      editingId = null;
+      render();
+    });
+
+    field.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); updateTask(task.id, field.value); }
+      if (e.key === 'Escape') { editingId = null; render(); }
+    });
+
+    li.appendChild(field);
+    li.appendChild(saveBtn);
+    li.appendChild(cancelBtn);
+
+    // 进入编辑态后自动聚焦并选中
+    requestAnimationFrame(function () { field.focus(); field.select(); });
+    return li;
+  }
+
+  composer.addEventListener('submit', function (e) {
+    e.preventDefault();
+    addTask(input.value);
+    input.value = '';
+    input.focus();
+  });
+
+  clearAll.addEventListener('click', function () {
+    if (tasks.length === 0) return;
+    if (confirm('确定要删除全部 ' + tasks.length + ' 项任务吗？')) {
+      tasks = [];
+      editingId = null;
+      save();
+      render();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
