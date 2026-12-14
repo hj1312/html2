@@ -203,7 +203,7 @@
     box-shadow: 0 8px 20px -8px rgba(91, 108, 255, 1);
   }
 
-  /* ---------- 属性字段（优先级 / 截止日期 / 备注） ---------- */
+  /* ---------- 属性字段 ---------- */
   .meta {
     display: flex;
     flex-wrap: wrap;
@@ -300,25 +300,63 @@
 
   .btn-clear:hover { color: var(--danger); background: var(--danger-soft); }
 
-  /* ---------- 任务列表 ---------- */
+  /* ---------- 分组标题 ---------- */
   ul {
     list-style: none;
     margin: 0;
     padding: 6px 0 0;
   }
 
-  li {
+  .group-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 16px 0 4px;
+    padding: 0 8px;
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--text-soft);
+    letter-spacing: .5px;
+    animation: rowIn .24s var(--ease) both;
+  }
+
+  .group-head:first-child { margin-top: 8px; }
+
+  .g-dot {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 50%;
+  }
+
+  .g-dot.todo   { background: var(--warn); box-shadow: 0 0 0 3px var(--warn-soft); }
+  .g-dot.doing  { background: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+  .g-dot.done   { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
+
+  .g-count {
+    padding: 0 7px;
+    font-size: 10.5px;
+    font-weight: 650;
+    line-height: 17px;
+    color: var(--text-faint);
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+
+  /* ---------- 任务列表 ---------- */
+  li.task {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
-    padding: 13px 14px;
+    gap: 11px;
+    padding: 11px 14px;
     margin-bottom: 2px;
     border-radius: var(--radius-sm);
     transition: background .18s var(--ease), box-shadow .18s var(--ease);
     animation: rowIn .24s var(--ease) both;
   }
 
-  li:hover {
+  li.task:hover {
     background: var(--surface-soft);
     box-shadow: var(--shadow-row);
   }
@@ -328,22 +366,44 @@
     to   { opacity: 1; transform: translateY(0); }
   }
 
-  .bullet {
-    width: 6px;
-    height: 17px;
+  .check {
+    width: 20px;
+    height: 20px;
     flex: none;
-    margin-top: 3px;
-    border-radius: 3px;
-    background: linear-gradient(180deg, #8f9bff, #5b6cff);
-    opacity: .6;
-    transition: opacity .18s var(--ease);
+    margin-top: 2px;
+    display: grid;
+    place-items: center;
+    color: transparent;
+    background: var(--surface);
+    border: 1.8px solid var(--border-strong);
+    border-radius: 50%;
+    transition: border-color .18s var(--ease), background .18s var(--ease), color .18s var(--ease);
   }
 
-  li:hover .bullet { opacity: 1; }
+  .check svg { width: 12px; height: 12px; }
 
-  .bullet.high   { background: linear-gradient(180deg, #ff8d9e, #ee5069); }
-  .bullet.medium { background: linear-gradient(180deg, #ffc76f, #ef9f2e); }
-  .bullet.low    { background: linear-gradient(180deg, #86e2b6, #34a97c); }
+  .check:hover {
+    color: var(--ok);
+    border-color: var(--ok);
+    background: var(--ok-soft);
+  }
+
+  .check.checked {
+    color: #fff;
+    background: var(--ok);
+    border-color: var(--ok);
+    box-shadow: 0 2px 8px -2px rgba(31, 143, 104, .55);
+  }
+
+  .check.checked:hover { background: var(--ok); }
+
+  li.is-done .text {
+    color: var(--text-faint);
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+  }
+
+  li.is-done .detail { opacity: .62; }
 
   .content {
     flex: 1;
@@ -416,8 +476,8 @@
     transition: opacity .18s var(--ease), transform .18s var(--ease);
   }
 
-  li:hover .actions,
-  li:focus-within .actions,
+  li.task:hover .actions,
+  li.task:focus-within .actions,
   li.editing .actions {
     opacity: 1;
     transform: translateX(0);
@@ -435,6 +495,7 @@
 
   .icon-btn svg { width: 15px; height: 15px; }
 
+  .icon-btn.advance:hover { color: var(--brand); background: var(--brand-soft); }
   .icon-btn.edit:hover { color: var(--brand); background: var(--brand-soft); }
   .icon-btn.delete:hover { color: var(--danger); background: var(--danger-soft); }
 
@@ -496,6 +557,7 @@
     display: block;
     padding: 46px 20px 50px;
     text-align: center;
+    animation: rowIn .24s var(--ease) both;
   }
 
   .empty:hover { background: transparent; box-shadow: none; }
@@ -535,7 +597,7 @@
     .btn-add span { display: none; }
     .btn-add { padding: 10px 13px; }
     .actions { opacity: 1; transform: none; }
-    li { padding: 11px 10px; gap: 9px; }
+    li.task { padding: 11px 10px; gap: 9px; }
     .field.grow { flex-basis: 100%; }
   }
 
@@ -554,7 +616,7 @@
       </div>
       <div class="titles">
         <h1>任务清单</h1>
-        <p>优先级 · 备注 · 截止日期，数据仅保存在本地浏览器</p>
+        <p>重要待办 · 进行中 · 已完成，数据仅保存在本地浏览器</p>
       </div>
     </header>
 
@@ -575,6 +637,14 @@
       </div>
 
       <div class="meta">
+        <label class="field">
+          <span class="field-label">状态</span>
+          <select id="newStatus" aria-label="任务状态">
+            <option value="todo" selected>重要待办</option>
+            <option value="doing">进行中</option>
+            <option value="done">已完成</option>
+          </select>
+        </label>
         <label class="field">
           <span class="field-label">优先级</span>
           <select id="newPriority" aria-label="优先级">
@@ -609,8 +679,16 @@
   const PRIORITIES = ['high', 'medium', 'low'];
   const PRIORITY_LABEL = { high: '高优先级', medium: '中优先级', low: '低优先级' };
 
+  const STATUSES = ['todo', 'doing', 'done'];
+  const STATUS_META = {
+    todo:  { label: '重要待办', quick: '开始进行', icon: '<path d="M8 5.5l11 6.5-11 6.5z"></path>' },
+    doing: { label: '进行中',   quick: '移回待办', icon: '<path d="M9 5v14M15 5v14"></path>' },
+    done:  { label: '已完成',   quick: '',         icon: '' }
+  };
+
   const composer    = document.getElementById('composer');
   const input       = document.getElementById('newTask');
+  const newStatus   = document.getElementById('newStatus');
   const newPriority = document.getElementById('newPriority');
   const newDue      = document.getElementById('newDue');
   const newNote     = document.getElementById('newNote');
@@ -632,11 +710,12 @@
     }
   }
 
-  // 兼容旧数据：补齐 priority / note / due 字段
+  // 兼容旧数据：补齐 status / priority / note / due 字段
   function normalize(item) {
     return {
       id: item.id || uid(),
       text: typeof item.text === 'string' ? item.text : '',
+      status: STATUSES.indexOf(item.status) > -1 ? item.status : 'todo',
       priority: PRIORITIES.indexOf(item.priority) > -1 ? item.priority : 'medium',
       note: typeof item.note === 'string' ? item.note : '',
       due: typeof item.due === 'string' ? item.due : ''
@@ -658,6 +737,7 @@
     tasks.unshift({
       id: uid(),
       text: text,
+      status: STATUSES.indexOf(fields.status) > -1 ? fields.status : 'todo',
       priority: PRIORITIES.indexOf(fields.priority) > -1 ? fields.priority : 'medium',
       note: fields.note.trim(),
       due: fields.due
@@ -673,6 +753,7 @@
     if (!task) return;
     if (!text) { removeTask(id); return; }
     task.text = text;
+    task.status = STATUSES.indexOf(fields.status) > -1 ? fields.status : task.status;
     task.priority = PRIORITIES.indexOf(fields.priority) > -1 ? fields.priority : 'medium';
     task.note = fields.note.trim();
     task.due = fields.due;
@@ -689,18 +770,51 @@
     render();
   }
 
+  // 勾选：已完成 ⇄ 重要待办
+  function toggleDone(id) {
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+    task.status = task.status === 'done' ? 'todo' : 'done';
+    editingId = null;
+    save();
+    render();
+  }
+
+  // 快捷流转：重要待办 ⇄ 进行中
+  function advanceTask(id) {
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+    task.status = task.status === 'todo' ? 'doing' : 'todo';
+    save();
+    render();
+  }
+
   function render() {
     list.innerHTML = '';
 
     if (tasks.length === 0) {
       list.appendChild(renderEmpty());
     } else {
-      tasks.forEach(function (task) {
-        list.appendChild(task.id === editingId ? renderEditRow(task) : renderRow(task));
+      STATUSES.forEach(function (status) {
+        const group = tasks.filter(t => t.status === status);
+        if (!group.length) return;
+
+        const head = document.createElement('li');
+        head.className = 'group-head';
+        head.innerHTML =
+          '<span class="g-dot ' + status + '"></span>' +
+          '<span>' + STATUS_META[status].label + '</span>' +
+          '<span class="g-count">' + group.length + '</span>';
+        list.appendChild(head);
+
+        group.forEach(function (task) {
+          list.appendChild(task.id === editingId ? renderEditRow(task) : renderRow(task));
+        });
       });
     }
 
-    counter.textContent = '共 ' + tasks.length + ' 项任务';
+    const doneCount = tasks.filter(t => t.status === 'done').length;
+    counter.textContent = '共 ' + tasks.length + ' 项任务' + (doneCount ? ' · 已完成 ' + doneCount : '');
     clearAll.style.visibility = tasks.length ? 'visible' : 'hidden';
   }
 
@@ -748,7 +862,7 @@
     if (diff < 0)  return { text: '已逾期 ' + (-diff) + ' 天', cls: 'overdue' };
     if (diff === 0) return { text: '今天截止', cls: 'today' };
     if (diff === 1) return { text: '明天截止', cls: 'today' };
-    return { text: (parts[1]) + '月' + parts[2] + '日截止', cls: '' };
+    return { text: parts[1] + '月' + parts[2] + '日截止', cls: '' };
   }
 
   function renderDetail(task) {
@@ -763,7 +877,8 @@
     const info = dueInfo(task.due);
     if (info) {
       const due = document.createElement('span');
-      due.className = 'due ' + info.cls;
+      // 已完成任务不再标红逾期
+      due.className = 'due ' + (task.status === 'done' ? '' : info.cls);
       due.innerHTML = svg('<rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M8 3v4M16 3v4M3 11h18"></path>', 12);
       due.appendChild(document.createTextNode(info.text));
       detail.appendChild(due);
@@ -783,10 +898,17 @@
 
   function renderRow(task) {
     const li = document.createElement('li');
+    li.className = 'task' + (task.status === 'done' ? ' is-done' : '');
 
-    const bullet = document.createElement('span');
-    bullet.className = 'bullet ' + task.priority;
-    bullet.setAttribute('aria-hidden', 'true');
+    // 完成勾选
+    const check = document.createElement('button');
+    check.type = 'button';
+    check.className = 'check' + (task.status === 'done' ? ' checked' : '');
+    check.setAttribute('aria-label', task.status === 'done' ? '恢复为未完成' : '标记完成');
+    check.setAttribute('aria-pressed', task.status === 'done' ? 'true' : 'false');
+    check.title = task.status === 'done' ? '恢复为未完成' : '标记完成';
+    check.innerHTML = svg('<polyline points="4.5 12.5 9.5 17.5 19.5 7"></polyline>');
+    check.addEventListener('click', function () { toggleDone(task.id); });
 
     const content = document.createElement('div');
     content.className = 'content';
@@ -806,6 +928,14 @@
     const actions = document.createElement('div');
     actions.className = 'actions';
 
+    // 待办 ⇄ 进行中 快捷流转
+    const quick = STATUS_META[task.status].quick;
+    if (quick) {
+      const advanceBtn = iconBtn('advance', quick, STATUS_META[task.status].icon);
+      advanceBtn.addEventListener('click', function () { advanceTask(task.id); });
+      actions.appendChild(advanceBtn);
+    }
+
     const editBtn = iconBtn('edit', '修改',
       '<path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path>');
     editBtn.addEventListener('click', function () {
@@ -821,7 +951,7 @@
 
     actions.appendChild(editBtn);
     actions.appendChild(delBtn);
-    li.appendChild(bullet);
+    li.appendChild(check);
     li.appendChild(content);
     li.appendChild(actions);
     return li;
@@ -839,14 +969,14 @@
     return wrap;
   }
 
-  function buildPrioritySelect(value) {
+  function buildSelect(options, labels, value, ariaLabel) {
     const select = document.createElement('select');
-    select.setAttribute('aria-label', '优先级');
-    PRIORITIES.forEach(function (p) {
+    select.setAttribute('aria-label', ariaLabel);
+    options.forEach(function (value0) {
       const opt = document.createElement('option');
-      opt.value = p;
-      opt.textContent = { high: '高', medium: '中', low: '低' }[p];
-      if (p === value) opt.selected = true;
+      opt.value = value0;
+      opt.textContent = labels[value0];
+      if (value0 === value) opt.selected = true;
       select.appendChild(opt);
     });
     return select;
@@ -863,7 +993,19 @@
     field.maxLength = 200;
     field.setAttribute('aria-label', '编辑任务内容');
 
-    const prioritySel = buildPrioritySelect(task.priority);
+    const statusSel = buildSelect(
+      STATUSES,
+      { todo: '重要待办', doing: '进行中', done: '已完成' },
+      task.status,
+      '任务状态'
+    );
+
+    const prioritySel = buildSelect(
+      PRIORITIES,
+      { high: '高', medium: '中', low: '低' },
+      task.priority,
+      '优先级'
+    );
 
     const dueInput = document.createElement('input');
     dueInput.type = 'date';
@@ -879,6 +1021,7 @@
 
     const meta = document.createElement('div');
     meta.className = 'meta';
+    meta.appendChild(buildField('状态', statusSel, false));
     meta.appendChild(buildField('优先级', prioritySel, false));
     meta.appendChild(buildField('截止', dueInput, false));
     meta.appendChild(buildField('备注', noteInput, true));
@@ -889,6 +1032,7 @@
     function commit() {
       updateTask(task.id, {
         text: field.value,
+        status: statusSel.value,
         priority: prioritySel.value,
         due: dueInput.value,
         note: noteInput.value
@@ -915,7 +1059,7 @@
     actions.appendChild(saveBtn);
     actions.appendChild(cancelBtn);
 
-    [field, prioritySel, dueInput, noteInput].forEach(function (el) {
+    [field, statusSel, prioritySel, dueInput, noteInput].forEach(function (el) {
       el.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') { e.preventDefault(); commit(); }
         if (e.key === 'Escape') { cancel(); }
@@ -934,6 +1078,7 @@
     e.preventDefault();
     addTask({
       text: input.value,
+      status: newStatus.value,
       priority: newPriority.value,
       due: newDue.value,
       note: newNote.value
@@ -941,6 +1086,7 @@
     input.value = '';
     newDue.value = '';
     newNote.value = '';
+    newStatus.value = 'todo';
     newPriority.value = 'medium';
     input.focus();
   });
